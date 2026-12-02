@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -7,8 +8,6 @@ from queue import Empty, Queue
 from time import monotonic
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlparse
-
-from structlog import get_logger
 
 from koda.llm.auth.exceptions import (
     OAuthCallbackCancelledError,
@@ -18,7 +17,7 @@ from koda.llm.auth.exceptions import (
     OAuthCallbackTimeoutError,
 )
 
-log = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from socket import socket
@@ -73,31 +72,22 @@ class OAuthCallbackHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         """Validate the callback request and write the result to the server queue."""
         url = urlparse(self.path)
-        log.info("oauth_callback_request_received", path=url.path)
 
         if url.path != self.listener.callback_path:
-            log.info(
-                "oauth_callback_path_mismatch",
-                expected=self.listener.callback_path,
-                got=url.path,
-            )
             self._send_text(404, "Not found")
             return
 
         try:
             code = extract_callback_code(url.query, expected_state=self.listener.state)
         except OAuthCallbackStateError:
-            log.warning("oauth_callback_state_mismatch", expected_prefix=self.listener.state[:8])
+            logger.warning("Ignored an OAuth callback whose state does not match the login")
             self._send_text(400, "State mismatch")
             return
         except OAuthCallbackCodeMissingError as error:
-            params = parse_qs(url.query)
-            log.warning("oauth_callback_missing_code", error=params.get("error"))
             self._send_text(400, "Missing authorization code")
             self.result.put(error)
             return
 
-        log.info("oauth_callback_success")
         self._send_text(200, "Authentication complete. You can close this window.")
         self.result.put(code)
 
@@ -129,25 +119,17 @@ class OAuthCallbackListener:
             if cancel_event is not None and cancel_event.is_set():
                 raise OAuthCallbackCancelledError
             if monotonic() >= deadline:
-                log.warning("oauth_callback_server_timeout", timeout=self.timeout)
                 raise OAuthCallbackTimeoutError
             server.handle_request()
 
         try:
             return result.get_nowait()
         except Empty as error:
-            log.warning("oauth_callback_server_empty_result")
             raise OAuthCallbackTimeoutError from error
 
     def receive(self, *, cancel_event: Event | None = None) -> str:
         """Listen for one OAuth callback and return the authorization code."""
 
-        log.info(
-            "oauth_callback_server_starting",
-            host=self.host,
-            port=self.port,
-            path=self.callback_path,
-        )
         result: Queue[OAuthCallbackResult] = Queue(maxsize=1)
         handler = partial(OAuthCallbackHandler, listener=self, result=result)
         server = ThreadingHTTPServer((self.host, self.port), handler)
@@ -155,10 +137,7 @@ class OAuthCallbackListener:
         try:
             value = self._wait_for_result(server=server, result=result, cancel_event=cancel_event)
         finally:
-            log.info("oauth_callback_server_closing")
             server.server_close()
         if isinstance(value, OAuthCallbackError):
-            log.warning("oauth_callback_server_result_exception", error=repr(value))
             raise value
-        log.info("oauth_callback_server_returning_code")
         return value

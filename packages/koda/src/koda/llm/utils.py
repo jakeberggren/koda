@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import logging
 from typing import TYPE_CHECKING, NoReturn
 
 from openai import (
@@ -12,7 +13,6 @@ from openai import (
     OpenAIError,
     RateLimitError,
 )
-from structlog import get_logger
 
 from koda.llm import exceptions
 
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
     from koda.messages import JsonValue
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 
 def resolve_openai_client(*, tracing: bool) -> Callable[..., AsyncOpenAI]:
@@ -32,7 +32,7 @@ def resolve_openai_client(*, tracing: bool) -> Callable[..., AsyncOpenAI]:
     try:
         return importlib.import_module("langfuse.openai").AsyncOpenAI
     except ModuleNotFoundError:
-        logger.warning("langfuse_client_unavailable_falling_back_to_openai")
+        logger.warning("Langfuse is not installed; LLM calls are not traced")
         return importlib.import_module("openai").AsyncOpenAI
 
 
