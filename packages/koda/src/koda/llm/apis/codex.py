@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from structlog import get_logger
-
 from koda.llm import exceptions
 from koda.llm.apis.credentials import resolve_oauth_credential
 from koda.llm.apis.responses import (
@@ -16,7 +14,6 @@ from koda.llm.apis.responses import (
 if TYPE_CHECKING:
     from koda.llm.apis.base import LLMApiContext
 
-log = get_logger(__name__)
 
 CODEX_ORIGINATOR = "koda"
 CODEX_BACKEND = "openai-codex-responses"
@@ -47,13 +44,6 @@ class OpenAICodexResponsesAPI(OpenAIResponsesAPI):
             prompt_cache_retention_supported=False,
             truncation_supported=False,
             store=False,
-        )
-        log.info(
-            "codex_api_from_context",
-            base_url=config.base_url,
-            model=config.model,
-            account_id=account_id,
-            backend=config.backend,
         )
         return cls(
             config,

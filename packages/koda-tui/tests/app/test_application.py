@@ -342,7 +342,7 @@ class TestAgent:
             "turn_failed_unexpectedly",
         ]
 
-    async def test_an_expected_failure_is_shown_but_not_logged_again(self) -> None:
+    async def test_an_expected_failure_is_shown_and_logged_as_a_warning(self) -> None:
         error = LLMRateLimitError("openai", RuntimeError("quota hit"))
         app, _ = _make_app(llm=_FakeLLM(error))
 
@@ -351,7 +351,7 @@ class TestAgent:
 
         [failed] = app.state.errors
         assert isinstance(failed.error, LLMRateLimitError)
-        assert "turn_failed_unexpectedly" not in [log["event"] for log in logs]
+        assert [(log["event"], log["log_level"]) for log in logs] == [("turn_failed", "warning")]
 
 
 class TestStatus:

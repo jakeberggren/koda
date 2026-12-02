@@ -4,8 +4,6 @@ import asyncio
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
-from structlog import get_logger
-
 from koda.agent.events import (
     AgentEvent,
     AgentIterationStarted,
@@ -45,8 +43,6 @@ if TYPE_CHECKING:
     from koda.llm import LLM
     from koda.messages import Message, ToolCall
     from koda.tools import Tool
-
-logger = get_logger(__name__)
 
 
 @dataclass
@@ -147,7 +143,6 @@ class Agent:
                 await self._add(message)
                 yield AgentResponseCompleted(message=message)
             if not calls:
-                logger.info("run_completed", iterations=iteration)
                 yield AgentTurnCompleted(session_id=session_id, iterations=iteration)
                 return
             self.turn.calls = list(calls)

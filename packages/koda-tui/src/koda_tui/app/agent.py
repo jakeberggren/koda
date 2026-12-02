@@ -10,7 +10,6 @@ from koda import harness
 from koda.agent import Agent
 from koda.llm import LLMError
 from koda.sessions import SaveSessionHook
-from koda.tools import ToolError
 from koda_tui.state import TurnError
 
 if TYPE_CHECKING:
@@ -47,8 +46,8 @@ class AgentRunner:
 
     async def respond(self, text: str) -> AsyncIterator[AgentEvent]:
         """Send ``text`` in the current session and stream the agent's response. This is
-        the turn's boundary: a failure ends the stream and is shown where the turn failed,
-        and one Koda didn't expect is logged."""
+        the turn's boundary: a failure ends the stream, is shown where the turn failed, and
+        is logged, with its traceback if Koda didn't expect it."""
         try:
             agent = await self._agent()
             self._state.turn = agent.turn  # The chat follows this turn.
@@ -56,7 +55,9 @@ class AgentRunner:
                 yield event
         except Exception as error:
             self._state.errors.append(TurnError(at=len(self._state.session.messages), error=error))
-            if not isinstance(error, LLMError | ToolError):
+            if isinstance(error, LLMError):
+                logger.warning("turn_failed", error=repr(error))
+            else:
                 logger.exception("turn_failed_unexpectedly")
 
     async def _agent(self) -> Agent:

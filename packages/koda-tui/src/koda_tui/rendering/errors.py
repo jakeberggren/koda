@@ -13,7 +13,6 @@ from koda.llm import (
     LLMError,
     LLMRateLimitError,
 )
-from koda.tools import ToolError
 from koda_tui import strings
 
 
@@ -43,7 +42,5 @@ def describe(error: Exception) -> ErrorText:  # noqa: C901, PLR0911 - one case p
             return ErrorText(errors.NOT_READY)
         case LLMError():
             return ErrorText(errors.REQUEST)
-        case ToolError():
-            return ErrorText(errors.TOOL)
         case _:
             return ErrorText(errors.UNEXPECTED, errors.UNEXPECTED_FIX)

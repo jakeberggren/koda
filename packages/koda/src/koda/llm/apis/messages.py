@@ -30,7 +30,6 @@ from anthropic.types import (
     ToolUseBlockParam,
 )
 from pydantic import BaseModel
-from structlog import get_logger
 
 from koda.llm import exceptions
 from koda.llm.apis.credentials import resolve_api_key_credential
@@ -55,8 +54,6 @@ if TYPE_CHECKING:
     from koda.messages import Message as KodaMessage
     from koda.tools import ToolDefinition
 
-
-logger = get_logger(__name__)
 
 type AnthropicMessagesLLMAdapter = LLMAdapter[list[MessageParam], list[ToolParam] | Omit, Message]
 
@@ -204,16 +201,12 @@ def _coalesce[T](value: T | None, default: T) -> T:
 
 def _raise_anthropic_error(error: Exception, *, backend: str) -> Never:
     if isinstance(error, AnthropicRateLimitError):
-        logger.error("llm_rate_limit_error", backend=backend)
         raise exceptions.LLMRateLimitError(backend, error) from error
     if isinstance(error, AuthenticationError):
-        logger.error("llm_authentication_error", backend=backend)
         raise exceptions.LLMAuthenticationError(backend, error) from error
     if isinstance(error, APIConnectionError | APITimeoutError):
-        logger.error("llm_connection_error", backend=backend, error=repr(error))
         raise exceptions.LLMConnectionError(backend, error) from error
     if isinstance(error, APIError):
-        logger.error("llm_api_error", backend=backend, error=repr(error))
         raise exceptions.LLMAPIError(
             backend,
             error,
