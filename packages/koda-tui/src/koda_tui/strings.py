@@ -66,7 +66,6 @@ class Screen:
             PROVIDER = "Provider error."
             NOT_READY = "Koda not ready."
             REQUEST = "Request failed."
-            TOOL = "Tool execution failed."
             UNEXPECTED = "Something went wrong."
             UNEXPECTED_FIX = "Try again."
 

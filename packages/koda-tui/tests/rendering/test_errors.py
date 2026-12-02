@@ -12,7 +12,6 @@ from koda.llm import (
     LLMError,
     LLMRateLimitError,
 )
-from koda.tools import ToolError
 from koda_tui import strings
 from koda_tui.rendering.errors import ErrorText, describe
 
@@ -36,7 +35,6 @@ CAUSE = RuntimeError("raw details")
         (LLMAPIError("openai", CAUSE), ErrorText(ERRORS.PROVIDER)),
         (LLMConfigurationError("No model selected"), ErrorText(ERRORS.NOT_READY)),
         (LLMError("Tool call arguments must decode to a JSON object"), ErrorText(ERRORS.REQUEST)),
-        (ToolError("boom"), ErrorText(ERRORS.TOOL)),
         (KeyError("max"), ErrorText(ERRORS.UNEXPECTED, ERRORS.UNEXPECTED_FIX)),
     ],
 )
