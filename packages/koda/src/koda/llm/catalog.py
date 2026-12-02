@@ -6,7 +6,6 @@ from importlib.resources import as_file, files
 from typing import TYPE_CHECKING, Annotated
 
 from pydantic import BaseModel, Field, PlainValidator, ValidationError
-from structlog import get_logger
 
 from koda.llm import exceptions
 from koda.llm.apis import LLMApi, LLMApiContext
@@ -34,8 +33,6 @@ if TYPE_CHECKING:
     from koda.llm.auth.protocols import ProviderAuth
     from koda.llm.credentials import Credentials
     from koda.llm.protocols import LLM
-
-log = get_logger(__name__)
 
 
 # The models.json file format. It is grouped by connection; the catalog regroups it by model.
@@ -233,7 +230,6 @@ class Catalog:
             OSError,
             exceptions.LLMConfigurationError,
         ) as e:
-            log.warning("llm_user_models_config_invalid", path=str(user_path), error=str(e))
             warning = CatalogWarning(
                 summary="invalid models.json",
                 detail=f"Ignoring {user_path}: {e}",

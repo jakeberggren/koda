@@ -14,7 +14,6 @@ from joserfc.errors import JoseError
 from joserfc.jwk import KeySet, import_key
 from joserfc.jwt import JWTClaimsRegistry
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, ValidationError
-from structlog import get_logger
 
 from koda.llm.auth.browser import (
     AuthorizationRequest,
@@ -28,7 +27,6 @@ from koda.llm.credentials import OAuthCredential
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-log = get_logger(__name__)
 
 type JsonValue = bool | int | float | str | list[JsonValue] | dict[str, JsonValue] | None
 type JsonObject = dict[str, JsonValue]
@@ -256,7 +254,6 @@ class OpenAICodexAuth:
         """Run the OpenAI Codex browser login flow."""
 
         request = create_authorization_request()
-        log.info("codex_oauth_auth_url_generated", state=request.state[:8] + "...")
         code = await self._browser_authorizer(request, callbacks)
         token = await self._exchange_code(code, request)
         claims = await self._validate_id_token(token.id_token, nonce=request.nonce)

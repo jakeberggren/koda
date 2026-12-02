@@ -3,9 +3,8 @@ folder's AGENTS.md and CLAUDE.md after it."""
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
-
-from structlog import get_logger
 
 from koda.paths import koda_home_dir
 
@@ -14,7 +13,7 @@ if TYPE_CHECKING:
 
     from koda.harness.workspace import Workspace
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 DEFAULT_PROMPT = (
     "You are Koda, an expert coding assistant built to help the user "
@@ -44,5 +43,5 @@ def read(path: Path) -> str | None:
     try:
         return path.read_text(encoding="utf-8").strip() or None
     except OSError as error:
-        logger.warning("prompt_file_unreadable", path=str(path), error=str(error))
+        logger.warning("Skipping unreadable prompt file %s: %s", path, error)
         return None

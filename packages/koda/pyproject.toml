@@ -15,7 +15,6 @@ dependencies = [
     "openai>=3.41,<4",
     "pathspec>=1.1.1,<2",
     "pydantic>=2.13.3,<3",
-    "structlog>=26.1,<27",
 ]
 
 [project.entry-points.pyinstaller40]
